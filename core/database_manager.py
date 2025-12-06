@@ -11,10 +11,10 @@ class DatabaseManager:
     """
     Manages single database connection for the application
     """
-    
+
     def __init__(self):
         self.redis_client: Optional[aioredis.Redis] = None
-    
+
     async def initialize(self) -> None:
         """
         Initialize Redis database connection
@@ -25,9 +25,9 @@ class DatabaseManager:
                 port=settings.redis_port,
                 db=settings.redis_db,
                 decode_responses=True,  # Automatically decode responses to strings
-                encoding="utf-8"
+                encoding="utf-8",
             )
-            
+
             # Test the connection
             await self.redis_client.ping()
             logger.info(
@@ -37,7 +37,7 @@ class DatabaseManager:
         except Exception as e:
             logger.error(f"Failed to initialize Redis connection: {e}")
             raise
-    
+
     async def close_connections(self) -> None:
         """
         Close Redis database connection
@@ -49,7 +49,7 @@ class DatabaseManager:
                 logger.info("Redis connection closed successfully")
         except Exception as e:
             logger.error(f"Error closing Redis connection: {e}")
-    
+
     def get_client(self) -> Optional[aioredis.Redis]:
         """
         Get the Redis client instance

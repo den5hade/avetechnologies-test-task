@@ -1,5 +1,4 @@
 from contextlib import asynccontextmanager
-from typing import Dict, Optional
 import time
 import logging
 
@@ -12,6 +11,7 @@ from api.api_v1.routers import router
 # Configure logging
 logging.basicConfig(level=getattr(logging, settings.log_level.upper()))
 logger = logging.getLogger(__name__)
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -34,17 +34,17 @@ async def lifespan(app: FastAPI):
         await db_manager.close_connections()
         logger.info("Database connections closed")
 
-
     except Exception as e:
         logger.error(f"Failed to start application: {e}")
         raise
+
 
 app = FastAPI(
     title=settings.api_title,
     openapi_url=f"{settings.openapi_url}/openapi.json",
     description=settings.api_description,
     version=settings.api_version,
-    lifespan=lifespan
+    lifespan=lifespan,
 )
 
 
@@ -57,11 +57,10 @@ async def health_check() -> dict:
         Health status with database connectivity information
     """
 
-
     health_status = {
         "status": "healthy",
         "service": settings.api_title,
-        "timestamp": time.time()
+        "timestamp": time.time(),
     }
 
     # Check database connectivity
@@ -89,7 +88,7 @@ async def root():
     return {
         "message": settings.api_title,
         "version": settings.api_version,
-        "status": "running"
+        "status": "running",
     }
 
 
