@@ -5,9 +5,9 @@ from typing import Optional
 
 class Settings(BaseSettings):
 
-    redis_host: str = "localhost"
-    redis_port: int = 6379
-    redis_db: int = 0
+    redis_host: str = os.getenv("REDIS_HOST", "localhost")
+    redis_port: int = os.getenv("REDIS_PORT", 6379)
+    redis_db: int = os.getenv("REDIS_DB", 0)
     
     log_level: str = os.getenv("LOG_LEVEL", "INFO")
     

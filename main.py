@@ -17,26 +17,26 @@ logger = logging.getLogger(__name__)
 async def lifespan(app: FastAPI):
     try:
         # Log application startup
-        await logger.info("Starting FastAPI application")
-        await logger.info(f"Project: {settings.PROJECT_NAME}")
+        logger.info("Starting FastAPI application")
+        logger.info(f"Project: {settings.api_title}")
 
         # Initialize database manager
-        await logger.info("Initializing database manager...")
+        logger.info("Initializing database manager...")
         await db_manager.initialize()
 
-        await logger.info("Database manager initialized successfully")
-        await logger.info("FastAPI application started successfully")
+        logger.info("Database manager initialized successfully")
+        logger.info("FastAPI application started successfully")
 
         yield
 
         # Shutdown
-        await logger.info("Shutting down application")
+        logger.info("Shutting down application")
         await db_manager.close_connections()
-        await logger.info("Database connections closed")
+        logger.info("Database connections closed")
 
 
     except Exception as e:
-        await logger.error(f"Failed to start application: {e}")
+        logger.error(f"Failed to start application: {e}")
         raise
 
 app = FastAPI(
@@ -46,6 +46,51 @@ app = FastAPI(
     version=settings.api_version,
     lifespan=lifespan
 )
+
+
+@router.get("/health")
+async def health_check() -> dict:
+    """
+    Health check endpoint with database connectivity check.
+
+    Returns:
+        Health status with database connectivity information
+    """
+
+
+    health_status = {
+        "status": "healthy",
+        "service": settings.api_title,
+        "timestamp": time.time()
+    }
+
+    # Check database connectivity
+    try:
+        redis_client = db_manager.get_client()
+        if redis_client:
+            # Simple ping to check Redis database is responsive
+            await redis_client.ping()
+            health_status["database"] = "connected"
+        else:
+            health_status["status"] = "unhealthy"
+            health_status["database"] = "not_initialized"
+    except Exception as e:
+        logger.error(f"Health check database error: {e}")
+        health_status["status"] = "unhealthy"
+        health_status["database"] = "disconnected"
+        health_status["error"] = str(e)
+
+    return health_status
+
+
+@app.get("/")
+async def root():
+    """Root endpoint."""
+    return {
+        "message": settings.api_title,
+        "version": settings.api_version,
+        "status": "running"
+    }
 
 
 app.include_router(router)
